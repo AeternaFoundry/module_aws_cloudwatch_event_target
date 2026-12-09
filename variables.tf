@@ -239,6 +239,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cloudwatch_event_targets : (
+        v.ecs_target == null || (v.ecs_target.task_count == null || (v.ecs_target.task_count >= 1 && v.ecs_target.task_count <= 2147483647))
+      )
+    ])
+    error_message = "must be between 1 and 2147483647"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cloudwatch_event_targets : (
         v.input == null || ((can(jsondecode(v.input))) && (length(v.input) >= 0 && length(v.input) <= 8192))
       )
     ])
@@ -316,6 +324,6 @@ EOT
     ])
     error_message = "[from validateTargetID: invalid when len(value) > 64]"
   }
-  # Note: 23 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 22 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
